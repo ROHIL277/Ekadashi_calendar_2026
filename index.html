@@ -8,20 +8,22 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js"></script>
 <style>
 :root, [data-theme="light"] {
-  --bg: #f6f5f1; --surface: #fbfaf7; --surface2: #f1efe9; --text: #24211c; 
-  --muted: #6f6a62; --border: #cfcac1; --primary: #5c63d8; --kp: #77a6dc; 
-  --sp: #eba229; --adhik: #de8bb0; --special: #5bbd91; --radius: 18px; 
-  --shadow: 0 10px 30px rgba(0,0,0,.06); 
+  --bg: #f6f5f1; --surface: #fbfaf7; --surface2: #f1efe9; --text: #24211c;
+  --muted: #6f6a62; --border: #cfcac1; --primary: #5c63d8; --kp: #77a6dc;
+  --sp: #eba229; --adhik: #de8bb0; --special: #5bbd91; --radius: 18px;
+  --shadow: 0 10px 30px rgba(0,0,0,.06);
   --font-body: 'Satoshi', system-ui, sans-serif; --font-display: 'Boska', Georgia, serif;
   --dos-bg: #eef8f3; --dos-border: #c3e6d5; --dos-text: #24211c;
   --donts-bg: #fdf3f4; --donts-border: #f6c8cb; --donts-text: #24211c;
+  --viddha-bg: #fdf6ee; --viddha-border: #f5d6a8; --viddha-accent: #c97a10;
 }
 [data-theme="dark"] {
-  --bg: #171614; --surface: #1e1c1a; --surface2: #272421; --text: #ebe7df; 
-  --muted: #aaa39a; --border: #403c37; --primary: #7b85ff; 
+  --bg: #171614; --surface: #1e1c1a; --surface2: #272421; --text: #ebe7df;
+  --muted: #aaa39a; --border: #403c37; --primary: #7b85ff;
   --shadow: 0 10px 30px rgba(0,0,0,.28);
   --dos-bg: #1a2a22; --dos-border: #274d39; --dos-text: #d0f0df;
   --donts-bg: #2f1d1f; --donts-border: #5c3035; --donts-text: #f6d5d8;
+  --viddha-bg: #2a2016; --viddha-border: #5c3e10; --viddha-accent: #e0952a;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.55 var(--font-body); }
@@ -46,9 +48,15 @@ h1, h2, h3, h4, p { margin: 0; }
 .searchbar input, .searchbar select { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 15px 16px; color: var(--text); }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 24px; box-shadow: var(--shadow); display: grid; gap: 14px; }
-.head { display: flex; justify-content: space-between; align-items: flex-start; }
+.card.viddha { border-color: var(--viddha-border); background: var(--viddha-bg); }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .tags { display: flex; gap: 8px; flex-wrap: wrap; }
 .tag { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); }
+.viddha-banner { background: var(--viddha-bg); border: 1px solid var(--viddha-border); border-radius: 14px; padding: 14px 16px; display: flex; gap: 10px; align-items: flex-start; }
+.viddha-banner-icon { font-size: 20px; line-height: 1.3; }
+.viddha-banner-text { font-size: 13.5px; color: var(--viddha-accent); font-weight: 500; }
+.viddha-banner-text p { margin-top: 4px; font-weight: 400; color: var(--muted); font-size: 13px; }
+.tithi-debug { font-size: 11px; color: var(--muted); background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; margin-top: 4px; font-family: monospace; }
 .comment { background: linear-gradient(180deg, var(--surface2), transparent); border: 1px dashed var(--border); border-radius: 16px; padding: 16px; font-size: 14.5px; }
 .rec-text { color: var(--text); font-weight: 600; margin-bottom: 12px; display: block; border-left: 3px solid var(--primary); padding-left: 10px; line-height: 1.4; }
 .dos-donts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -61,52 +69,49 @@ h1, h2, h3, h4, p { margin: 0; }
 .timing-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
 .timing-card h4 { margin: 0 0 10px 0; font-size: 14.5px; color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
 .timing-card p { font-size: 13.5px; margin: 6px 0; }
-
-@media (max-width: 1100px) {
-  .searchbar { grid-template-columns: 1fr 1fr; }
-}
-@media (max-width: 980px) {
-  .grid { grid-template-columns: 1fr; }
-  .searchbar { grid-template-columns: 1fr; }
-}
+@media (max-width: 1100px) { .searchbar { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 980px) { .grid { grid-template-columns: 1fr; } .searchbar { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .dos-donts, .timing-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="wrap"> 
-  <section class="hero"> 
-    <div class="title"> 
-      <h1>Ekadashi 2026</h1> 
-      <p>A guide to the 2026 Ekadashis. <strong>Select a location</strong> to see precise local sunrise and parana timings.</p> 
-    </div> 
-    <div class="top-actions"> 
-      <button class="top-btn" id="toggleTheme">Toggle Theme</button> 
-    </div> 
-  </section> 
+<div class="wrap">
+  <section class="hero">
+    <div class="title">
+      <h1>Ekadashi 2026</h1>
+      <p>A guide to the 2026 Ekadashis. <strong>Select a location</strong> to see precise local sunrise and parana timings. The tithi at sunrise is computed astronomically for each location — dates where Dasami is present at sunrise are automatically marked <strong>Viddha</strong> and the fast is shifted forward.</p>
+    </div>
+    <div class="top-actions">
+      <button class="top-btn" id="toggleTheme">Toggle Theme</button>
+    </div>
+  </section>
 
-  <section class="panel" style="margin-bottom:18px"> 
-    <div class="legend"> 
-      <span><span class="dot" style="background:var(--kp)"></span>Krishna Paksha</span> 
-      <span><span class="dot" style="background:var(--sp)"></span>Shukla Paksha</span> 
-      <span><span class="dot" style="background:var(--adhik)"></span>Adhika Masa</span> 
-      <span><span class="dot" style="background:var(--special)"></span>Major / Special</span> 
-    </div> 
-    <div class="filter-row"> 
-      <span class="filter-label">Filter:</span> 
-      <button class="pill active" data-pill="all">All Dates</button> 
-      <button class="pill" data-pill="upcoming">Upcoming</button> 
-      <button class="pill" data-pill="krishna">Krishna Paksha</button> 
-      <button class="pill" data-pill="shukla">Shukla Paksha</button> 
-      <button class="pill" data-pill="special">Major Only</button> 
-    </div> 
-  </section> 
+  <section class="panel" style="margin-bottom:18px">
+    <div class="legend">
+      <span><span class="dot" style="background:var(--kp)"></span>Krishna Paksha</span>
+      <span><span class="dot" style="background:var(--sp)"></span>Shukla Paksha</span>
+      <span><span class="dot" style="background:var(--adhik)"></span>Adhika Masa</span>
+      <span><span class="dot" style="background:var(--special)"></span>Major / Special</span>
+      <span><span class="dot" style="background:var(--viddha-accent)"></span>Viddha (auto-detected)</span>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Filter:</span>
+      <button class="pill active" data-pill="all">All Dates</button>
+      <button class="pill" data-pill="upcoming">Upcoming</button>
+      <button class="pill" data-pill="krishna">Krishna Paksha</button>
+      <button class="pill" data-pill="shukla">Shukla Paksha</button>
+      <button class="pill" data-pill="special">Major Only</button>
+      <button class="pill" data-pill="shuddha">Shuddha Only</button>
+    </div>
+  </section>
 
   <div class="summary-simple">
     <span>Total Ekadashis: <b id="totalCount">24</b></span>
     <span>Viewing: <b id="shownCount">24</b></span>
   </div>
 
-  <section class="searchbar"> 
-    <input id="searchBox" placeholder="Search by name, month, or masa..."> 
+  <section class="searchbar">
+    <input id="searchBox" placeholder="Search by name, month, or masa...">
     <select id="countrySelect">
       <option value="India">🇮🇳 India</option>
       <option value="USA">🇺🇸 United States</option>
@@ -115,68 +120,231 @@ h1, h2, h3, h4, p { margin: 0; }
       <option value="Australia">🇦🇺 Australia</option>
     </select>
     <select id="regionSelect"></select>
-    <select id="masaSelect"><option value="">All Masas</option></select> 
-  </section> 
+    <select id="masaSelect"><option value="">All Masas</option></select>
+  </section>
 
   <section id="grid" class="grid"></section>
-</div> 
+</div>
 
 <script>
-const today = new Date();
+function julianDay(dateUTC) {
+  let Y = dateUTC.getUTCFullYear();
+  let M = dateUTC.getUTCMonth() + 1;
+  const D = dateUTC.getUTCDate() + dateUTC.getUTCHours() / 24 + dateUTC.getUTCMinutes() / 1440 + dateUTC.getUTCSeconds() / 86400;
+  if (M <= 2) { Y -= 1; M += 12; }
+  const A = Math.floor(Y / 100);
+  const B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (Y + 4716)) + Math.floor(30.6001 * (M + 1)) + D + B - 1524.5;
+}
+function norm360(x) { return ((x % 360) + 360) % 360; }
+function toRad(deg) { return norm360(deg) * Math.PI / 180; }
+function sunLongitude(jd) {
+  const T = (jd - 2451545.0) / 36525;
+  const L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+  const M = toRad(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M)
+          + (0.019993 - 0.000101 * T) * Math.sin(2 * M)
+          + 0.000289 * Math.sin(3 * M);
+  const omega = toRad(125.04 - 1934.136 * T);
+  return norm360(L0 + C - 0.00569 - 0.00478 * Math.sin(omega));
+}
+function moonLongitude(jd) {
+  const T = (jd - 2451545.0) / 36525;
+  const Lp = norm360(218.3164477 + 481267.88123421 * T - 0.0015786 * T*T + T*T*T/538841);
+  const D = toRad(297.8501921 + 445267.1114034 * T - 0.0018819 * T*T + T*T*T/545868);
+  const M = toRad(357.5291092 + 35999.0502909 * T - 0.0001536 * T*T);
+  const Mp = toRad(134.9633964 + 477198.8676313 * T + 0.0089970 * T*T + T*T*T/69699);
+  const F = toRad(93.2720950 + 483202.0175233 * T - 0.0036539 * T*T);
+  const E = 1 - 0.002516 * T - 0.0000074 * T * T;
+  const E2 = E * E;
+  const dL = 6288774 * Math.sin(Mp)
+    + 1274027 * Math.sin(2*D - Mp)
+    + 658314 * Math.sin(2*D)
+    + 213618 * Math.sin(2*Mp)
+    - 185116 * E * Math.sin(M)
+    - 114332 * Math.sin(2*F)
+    + 58793 * Math.sin(2*D - 2*Mp)
+    + 57066 * E * Math.sin(2*D - M - Mp)
+    + 53322 * Math.sin(2*D + Mp)
+    + 45758 * E * Math.sin(2*D - M)
+    - 40923 * E * Math.sin(M - Mp)
+    - 34720 * Math.sin(D)
+    - 30383 * E * Math.sin(M + Mp)
+    + 15327 * Math.sin(2*D - 2*F)
+    - 12528 * Math.sin(Mp + 2*F)
+    + 10980 * Math.sin(Mp - 2*F)
+    + 10675 * Math.sin(4*D - Mp)
+    + 10034 * Math.sin(3*Mp)
+    + 8548 * Math.sin(4*D - 2*Mp)
+    - 7888 * E * Math.sin(2*D + M - Mp)
+    - 6766 * E * Math.sin(2*D + M)
+    - 5163 * Math.sin(D - Mp)
+    + 4987 * E * Math.sin(D + M)
+    + 4036 * E * Math.sin(2*D - M + Mp)
+    + 3994 * Math.sin(2*D + 2*Mp)
+    + 3861 * Math.sin(4*D)
+    + 3665 * Math.sin(2*D - 3*Mp)
+    - 2689 * E * Math.sin(M - 2*Mp)
+    - 2602 * Math.sin(2*D - Mp + 2*F)
+    + 2390 * E * Math.sin(2*D - M - 2*Mp)
+    - 2348 * Math.sin(D + Mp)
+    + 2236 * E2 * Math.sin(2*D - 2*M)
+    - 2120 * E * Math.sin(M + 2*Mp)
+    - 2069 * E2 * Math.sin(2*M)
+    + 2048 * E2 * Math.sin(2*D - 2*M - Mp)
+    - 1773 * Math.sin(2*D + Mp - 2*F)
+    - 1595 * Math.sin(2*D + 2*F)
+    + 1215 * E * Math.sin(4*D - M - Mp)
+    - 1110 * Math.sin(2*Mp + 2*F)
+    - 892 * Math.sin(3*D - Mp)
+    - 810 * E * Math.sin(2*D + M + Mp)
+    + 759 * E * Math.sin(4*D - M - 2*Mp)
+    - 713 * E2 * Math.sin(2*M - Mp)
+    - 700 * E * Math.sin(2*D + 2*M - Mp)
+    + 691 * E * Math.sin(2*D + M - 2*Mp)
+    + 596 * E * Math.sin(2*D - M - 2*F)
+    + 549 * Math.sin(4*D + Mp)
+    + 537 * Math.sin(4*Mp)
+    + 520 * E * Math.sin(4*D - M)
+    - 487 * Math.sin(D - 2*Mp)
+    - 399 * E * Math.sin(2*D + M - 2*F)
+    - 381 * Math.sin(2*Mp - 2*F)
+    + 351 * E * Math.sin(D + M + Mp)
+    - 340 * Math.sin(3*D - 2*Mp)
+    + 330 * Math.sin(4*D - 3*Mp)
+    + 327 * E * Math.sin(2*D - M + 2*Mp)
+    - 323 * E2 * Math.sin(2*M + Mp)
+    + 299 * E * Math.sin(D + M - Mp)
+    + 294 * Math.sin(2*D + 3*Mp);
+  return norm360(Lp + dL / 1000000);
+}
+function getTithi(dateUTC) {
+  const jd = julianDay(dateUTC);
+  const sunLon = sunLongitude(jd);
+  const moonLon = moonLongitude(jd);
+  const elongation = norm360(moonLon - sunLon);
+  return Math.floor(elongation / 12) + 1;
+}
+function tithiName(n) {
+  const names = ['', 'Pratipada','Dwitiya','Tritiya','Chaturthi','Panchami','Shashthi','Saptami','Ashtami','Navami','Dashami','Ekadashi','Dwadashi','Trayodashi','Chaturdashi','Purnima','Pratipada','Dwitiya','Tritiya','Chaturthi','Panchami','Shashthi','Saptami','Ashtami','Navami','Dashami','Ekadashi','Dwadashi','Trayodashi','Chaturdashi','Amavasya'];
+  return names[n] || '?';
+}
 
 const locationData = {
   India: [
-    { name: "Karnataka (Bengaluru)", tz: "Asia/Kolkata", lat: 12.9716, lng: 77.5946 },
-    { name: "Maharashtra (Mumbai)", tz: "Asia/Kolkata", lat: 19.0760, lng: 72.8777 },
-    { name: "Delhi (NCR)", tz: "Asia/Kolkata", lat: 28.6139, lng: 77.2090 },
-    { name: "West Bengal (Kolkata)", tz: "Asia/Kolkata", lat: 22.5726, lng: 88.3639 },
-    { name: "Tamil Nadu (Chennai)", tz: "Asia/Kolkata", lat: 13.0827, lng: 80.2707 }
+    { name: 'Andhra Pradesh (Amaravati)', tz: 'Asia/Kolkata', lat: 16.5062, lng: 80.6480 },
+    { name: 'Arunachal Pradesh (Itanagar)', tz: 'Asia/Kolkata', lat: 27.0844, lng: 93.6053 },
+    { name: 'Assam (Dispur)', tz: 'Asia/Kolkata', lat: 26.1433, lng: 91.7898 },
+    { name: 'Bihar (Patna)', tz: 'Asia/Kolkata', lat: 25.5941, lng: 85.1376 },
+    { name: 'Chhattisgarh (Raipur)', tz: 'Asia/Kolkata', lat: 21.2514, lng: 81.6296 },
+    { name: 'Goa (Panaji)', tz: 'Asia/Kolkata', lat: 15.4909, lng: 73.8278 },
+    { name: 'Gujarat (Gandhinagar)', tz: 'Asia/Kolkata', lat: 23.2156, lng: 72.6369 },
+    { name: 'Haryana (Chandigarh)', tz: 'Asia/Kolkata', lat: 30.7333, lng: 76.7794 },
+    { name: 'Himachal Pradesh (Shimla)', tz: 'Asia/Kolkata', lat: 31.1048, lng: 77.1734 },
+    { name: 'Jharkhand (Ranchi)', tz: 'Asia/Kolkata', lat: 23.3441, lng: 85.3096 },
+    { name: 'Karnataka (Bengaluru)', tz: 'Asia/Kolkata', lat: 12.9716, lng: 77.5946 },
+    { name: 'Kerala (Thiruvananthapuram)', tz: 'Asia/Kolkata', lat: 8.5241, lng: 76.9366 },
+    { name: 'Madhya Pradesh (Bhopal)', tz: 'Asia/Kolkata', lat: 23.2599, lng: 77.4126 },
+    { name: 'Maharashtra (Mumbai)', tz: 'Asia/Kolkata', lat: 19.0760, lng: 72.8777 },
+    { name: 'Manipur (Imphal)', tz: 'Asia/Kolkata', lat: 24.8170, lng: 93.9368 },
+    { name: 'Meghalaya (Shillong)', tz: 'Asia/Kolkata', lat: 25.5788, lng: 91.8933 },
+    { name: 'Mizoram (Aizawl)', tz: 'Asia/Kolkata', lat: 23.7271, lng: 92.7176 },
+    { name: 'Nagaland (Kohima)', tz: 'Asia/Kolkata', lat: 25.6751, lng: 94.1086 },
+    { name: 'Odisha (Bhubaneswar)', tz: 'Asia/Kolkata', lat: 20.2961, lng: 85.8245 },
+    { name: 'Punjab (Chandigarh)', tz: 'Asia/Kolkata', lat: 30.7333, lng: 76.7794 },
+    { name: 'Rajasthan (Jaipur)', tz: 'Asia/Kolkata', lat: 26.9124, lng: 75.7873 },
+    { name: 'Sikkim (Gangtok)', tz: 'Asia/Kolkata', lat: 27.3389, lng: 88.6065 },
+    { name: 'Tamil Nadu (Chennai)', tz: 'Asia/Kolkata', lat: 13.0827, lng: 80.2707 },
+    { name: 'Telangana (Hyderabad)', tz: 'Asia/Kolkata', lat: 17.3850, lng: 78.4867 },
+    { name: 'Tripura (Agartala)', tz: 'Asia/Kolkata', lat: 23.8315, lng: 91.2868 },
+    { name: 'Uttar Pradesh (Lucknow)', tz: 'Asia/Kolkata', lat: 26.8467, lng: 80.9462 },
+    { name: 'Uttarakhand (Dehradun)', tz: 'Asia/Kolkata', lat: 30.3165, lng: 78.0322 },
+    { name: 'West Bengal (Kolkata)', tz: 'Asia/Kolkata', lat: 22.5726, lng: 88.3639 },
+    { name: 'Delhi (NCT)', tz: 'Asia/Kolkata', lat: 28.6139, lng: 77.2090 }
   ],
   USA: [
-    { name: "New York", tz: "America/New_York", lat: 40.7128, lng: -74.0060 },
-    { name: "Los Angeles", tz: "America/Los_Angeles", lat: 34.0522, lng: -118.2437 }
+    { name: 'New York, NY', tz: 'America/New_York', lat: 40.7128, lng: -74.0060 },
+    { name: 'Chicago, IL', tz: 'America/Chicago', lat: 41.8781, lng: -87.6298 },
+    { name: 'Boston, MA', tz: 'America/New_York', lat: 42.3601, lng: -71.0589 },
+    { name: 'San Francisco, CA', tz: 'America/Los_Angeles', lat: 37.7749, lng: -122.4194 },
+    { name: 'Los Angeles, CA', tz: 'America/Los_Angeles', lat: 34.0522, lng: -118.2437 },
+    { name: 'Atlanta, GA', tz: 'America/New_York', lat: 33.7490, lng: -84.3880 },
+    { name: 'Philadelphia, PA', tz: 'America/New_York', lat: 39.9526, lng: -75.1652 },
+    { name: 'Houston, TX', tz: 'America/Chicago', lat: 29.7604, lng: -95.3698 },
+    { name: 'Dallas, TX', tz: 'America/Chicago', lat: 32.7767, lng: -96.7970 },
+    { name: 'Austin, TX', tz: 'America/Chicago', lat: 30.2672, lng: -97.7431 },
+    { name: 'Seattle, WA', tz: 'America/Los_Angeles', lat: 47.6062, lng: -122.3321 },
+    { name: 'Miami, FL', tz: 'America/New_York', lat: 25.7617, lng: -80.1918 }
   ],
-  UK: [{ name: "London", tz: "Europe/London", lat: 51.5074, lng: -0.1278 }],
-  UAE: [{ name: "Dubai", tz: "Asia/Dubai", lat: 25.2048, lng: 55.2708 }],
-  Australia: [{ name: "Sydney", tz: "Australia/Sydney", lat: -33.8688, lng: 151.2093 }]
+  UK: [
+    { name: 'London', tz: 'Europe/London', lat: 51.5074, lng: -0.1278 },
+    { name: 'Manchester', tz: 'Europe/London', lat: 53.4808, lng: -2.2426 },
+    { name: 'Liverpool', tz: 'Europe/London', lat: 53.4084, lng: -2.9916 },
+    { name: 'Birmingham', tz: 'Europe/London', lat: 52.4862, lng: -1.8904 },
+    { name: 'Sheffield', tz: 'Europe/London', lat: 53.3811, lng: -1.4701 },
+    { name: 'Leeds', tz: 'Europe/London', lat: 53.8008, lng: -1.5491 },
+    { name: 'Glasgow', tz: 'Europe/London', lat: 55.8642, lng: -4.2518 },
+    { name: 'Edinburgh', tz: 'Europe/London', lat: 55.9533, lng: -3.1883 },
+    { name: 'Bristol', tz: 'Europe/London', lat: 51.4545, lng: -2.5879 },
+    { name: 'Leicester', tz: 'Europe/London', lat: 52.6369, lng: -1.1398 }
+  ],
+  UAE: [
+    { name: 'Dubai', tz: 'Asia/Dubai', lat: 25.2048, lng: 55.2708 },
+    { name: 'Abu Dhabi', tz: 'Asia/Dubai', lat: 24.4539, lng: 54.3773 },
+    { name: 'Sharjah', tz: 'Asia/Dubai', lat: 25.3463, lng: 55.4209 }
+  ],
+  Australia: [
+    { name: 'Sydney, NSW', tz: 'Australia/Sydney', lat: -33.8688, lng: 151.2093 },
+    { name: 'Melbourne, VIC', tz: 'Australia/Melbourne', lat: -37.8136, lng: 144.9631 },
+    { name: 'Brisbane, QLD', tz: 'Australia/Brisbane', lat: -27.4698, lng: 153.0251 },
+    { name: 'Perth, WA', tz: 'Australia/Perth', lat: -31.9505, lng: 115.8605 },
+    { name: 'Adelaide, SA', tz: 'Australia/Adelaide', lat: -34.9285, lng: 138.6007 },
+    { name: 'Canberra, ACT', tz: 'Australia/Sydney', lat: -35.2809, lng: 149.1300 },
+    { name: 'Hobart, TAS', tz: 'Australia/Hobart', lat: -42.8821, lng: 147.3272 },
+    { name: 'Darwin, NT', tz: 'Australia/Darwin', lat: -12.4634, lng: 130.8456 },
+    { name: 'Gold Coast, QLD', tz: 'Australia/Brisbane', lat: -28.0167, lng: 153.4000 },
+    { name: 'Newcastle, NSW', tz: 'Australia/Sydney', lat: -32.9283, lng: 151.7817 }
+  ]
 };
 
-const defaultDos = ["Wake up early (Brahmamuhurta).", "Chant Vishnu/Krishna mantras.", "Eat sattvic foods (fruits, milk) if not fully fasting."];
-const defaultDonts = ["Strictly avoid all grains and beans.", "Avoid onion, garlic, and non-veg food.", "Abstain from anger and harsh speech."];
+const defaultDos = ['Wake up early (Brahmamuhurta).', 'Chant Vishnu/Krishna mantras.', 'Eat sattvic foods (fruits, milk) if not fully fasting.'];
+const defaultDonts = ['Strictly avoid all grains and beans.', 'Avoid onion, garlic, and non-veg food.', 'Abstain from anger and harsh speech.'];
 
 const items = [
-  {month:'January',masa:'Magha',paksha:'Krishna',name:'Shattila Ekadashi',date:'2026-01-14',special:false,comment:'Observe fasting from sunrise to the next morning parana window.'},
-  {month:'January',masa:'Magha',paksha:'Shukla',name:'Jaya Ekadashi',date:'2026-01-28',special:false,comment:'A powerful Ekadashi for removing obstacles.'},
-  {month:'February',masa:'Phalguna',paksha:'Krishna',name:'Vijaya Ekadashi',date:'2026-02-12',special:false,comment:'Fasting for success and victory in righteous endeavors.'},
-  {month:'February',masa:'Phalguna',paksha:'Shukla',name:'Amalaki Ekadashi',date:'2026-02-27',special:false,comment:'Associated with the worship of the Amla tree.'},
-  {month:'March',masa:'Chaitra',paksha:'Krishna',name:'Papamochani Ekadashi',date:'2026-03-14',special:false,comment:'The fast that liberates one from previous offenses.'},
-  {month:'March',masa:'Chaitra',paksha:'Shukla',name:'Kamada Ekadashi',date:'2026-03-28',special:false,comment:'Fulfiller of all righteous desires.'},
-  {month:'April',masa:'Vaishakha',paksha:'Krishna',name:'Varuthini Ekadashi',date:'2026-04-13',special:false,comment:'Protecting fast that brings great fortune.'},
-  {month:'April',masa:'Vaishakha',paksha:'Shukla',name:'Mohini Ekadashi',date:'2026-04-27',special:false,comment:'Observed to remove worldly attachments.'},
-  {month:'May',masa:'Jyeshtha',paksha:'Krishna',name:'Apara Ekadashi',date:'2026-05-12',special:false,comment:'Fasting that bestows limitless merit.'},
-  {month:'May',masa:'Jyeshtha (Adhika)',paksha:'Shukla',name:'Padmini Ekadashi',date:'2026-05-26',special:true,adhik:true,comment:'Rare Ekadashi falling in the Leap Month (Adhika Masa).'},
-  {month:'June',masa:'Jyeshtha (Adhika)',paksha:'Krishna',name:'Parama Ekadashi',date:'2026-06-11',special:true,adhik:true,comment:'Observed during Adhika Masa for supreme spiritual growth.'},
-  {month:'June',masa:'Jyeshtha',paksha:'Shukla',name:'Nirjala Ekadashi',date:'2026-06-25',special:true,comment:'The most rigorous fast, observed without even drinking water.'},
-  {month:'July',masa:'Ashadha',paksha:'Krishna',name:'Yogini Ekadashi',date:'2026-07-10',special:false,comment:'Observed for health and spiritual well-being.'},
-  {month:'July',masa:'Ashadha',paksha:'Shukla',name:'Devshayani Ekadashi',date:'2026-07-24',special:true,comment:'Starts the four-month Chaturmasya period.'},
-  {month:'August',masa:'Shravana',paksha:'Krishna',name:'Kamika Ekadashi',date:'2026-08-08',special:false,comment:'Observed for the fulfillment of spiritual aspirations.'},
-  {month:'August',masa:'Shravana',paksha:'Shukla',name:'Shravana Putrada Ekadashi',date:'2026-08-23',special:false,comment:'Observed for the well-being of descendants.'},
-  {month:'September',masa:'Bhadrapada',paksha:'Krishna',name:'Aja Ekadashi',date:'2026-09-06',special:false,comment:'Purifying fast to remove past burdens.'},
-  {month:'September',masa:'Bhadrapada',paksha:'Shukla',name:'Parsva Ekadashi',date:'2026-09-22',special:true,comment:'Commemorates the Lord turning over in His sleep.'},
-  {month:'October',masa:'Ashwina',paksha:'Krishna',name:'Indira Ekadashi',date:'2026-10-06',special:false,comment:'Observed to benefit ancestors.'},
-  {month:'October',masa:'Ashwina',paksha:'Shukla',name:'Papankusha Ekadashi',date:'2026-10-21',special:false,comment:'Controls the mind and removes obstacles.'},
-  {month:'November',masa:'Kartika',paksha:'Krishna',name:'Rama Ekadashi',date:'2026-11-04',special:false,comment:'Observed during the holy month of Kartika.'},
-  {month:'November',masa:'Kartika',paksha:'Shukla',name:'Devutthana Ekadashi',date:'2026-11-20',special:true,comment:'The Lord wakes up from sleep; ends Chaturmasya.'},
-  {month:'December',masa:'Margashirsha',paksha:'Krishna',name:'Utpanna Ekadashi',date:'2026-12-04',special:false,comment:'Commemorates the origin of Ekadashi Devi.'},
-  {month:'December',masa:'Margashirsha',paksha:'Shukla',name:'Mokshada Ekadashi',date:'2026-12-20',special:true,comment:'Falls on Gita Jayanti; observed for liberation.'}
+  { month:'January', masa:'Magha', paksha:'Krishna', name:'Shattila Ekadashi', date:'2026-01-14', special:false, comment:'Observed for purification; sesame (tila) is offered and consumed in six ways.' },
+  { month:'January', masa:'Magha', paksha:'Shukla', name:'Jaya Ekadashi', date:'2026-01-28', special:false, comment:'A powerful Ekadashi for removing obstacles and liberating from ghostly existence.' },
+  { month:'February', masa:'Phalguna', paksha:'Krishna', name:'Vijaya Ekadashi', date:'2026-02-12', special:false, comment:'Fasting for success and victory in righteous endeavors.' },
+  { month:'February', masa:'Phalguna', paksha:'Shukla', name:'Amalaki Ekadashi', date:'2026-02-27', special:false, comment:'Associated with the worship of the Amla tree, sacred to Vishnu.' },
+  { month:'March', masa:'Chaitra', paksha:'Krishna', name:'Papamochani Ekadashi', date:'2026-03-14', special:false, comment:'The fast that liberates one from the effects of previous offenses and sins.' },
+  { month:'March', masa:'Chaitra', paksha:'Shukla', name:'Kamada Ekadashi', date:'2026-03-28', special:false, comment:'Fulfills all righteous desires and removes the effects of past misdeeds.' },
+  { month:'April', masa:'Vaishakha', paksha:'Krishna', name:'Varuthini Ekadashi', date:'2026-04-13', special:false, comment:'Protecting fast that brings great fortune equal to performing great austerities.' },
+  { month:'April', masa:'Vaishakha', paksha:'Shukla', name:'Mohini Ekadashi', date:'2026-04-27', special:false, comment:'Observed to remove worldly attachments and delusion.' },
+  { month:'May', masa:'Jyeshtha', paksha:'Krishna', name:'Apara Ekadashi', date:'2026-05-12', special:false, comment:'Fasting that bestows limitless merit, equal to visiting all holy places.' },
+  { month:'May', masa:'Jyeshtha (Adhika)', paksha:'Shukla', name:'Padmini Ekadashi', date:'2026-05-26', special:true, adhik:true, comment:'Rare Ekadashi falling in the Leap Month (Adhika Masa). Extremely auspicious.' },
+  { month:'June', masa:'Jyeshtha (Adhika)', paksha:'Krishna', name:'Parama Ekadashi', date:'2026-06-11', special:true, adhik:true, comment:'Observed during Adhika Masa for supreme spiritual growth and merit.' },
+  { month:'June', masa:'Jyeshtha', paksha:'Shukla', name:'Nirjala Ekadashi', date:'2026-06-25', special:true, comment:'The most rigorous fast — observed without even drinking water. Greatest merit.' },
+  { month:'July', masa:'Ashadha', paksha:'Krishna', name:'Yogini Ekadashi', date:'2026-07-10', special:false, comment:'Observed for health, well-being, and liberation from sins.' },
+  { month:'July', masa:'Ashadha', paksha:'Shukla', name:'Devshayani Ekadashi', date:'2026-07-24', special:true, comment:'Lord Vishnu retires to sleep; begins the four-month Chaturmasya period.' },
+  { month:'August', masa:'Shravana', paksha:'Krishna', name:'Kamika Ekadashi', date:'2026-08-08', special:false, comment:'Observed for the fulfillment of spiritual aspirations.' },
+  { month:'August', masa:'Shravana', paksha:'Shukla', name:'Shravana Putrada Ekadashi', date:'2026-08-23', special:false, comment:'Observed for the well-being and longevity of children and descendants.' },
+  { month:'September', masa:'Bhadrapada', paksha:'Krishna', name:'Aja Ekadashi', date:'2026-09-06', special:false, comment:'Purifying fast to remove the burden of past sins and negative karma.' },
+  { month:'September', masa:'Bhadrapada', paksha:'Shukla', name:'Parsva Ekadashi', date:'2026-09-22', special:true, comment:'Commemorates the Lord turning over in His sleep during Chaturmasya.' },
+  { month:'October', masa:'Ashwina', paksha:'Krishna', name:'Indira Ekadashi', date:'2026-10-06', special:false, comment:'Observed especially to benefit ancestors during the Pitru Paksha period.' },
+  { month:'October', masa:'Ashwina', paksha:'Shukla', name:'Papankusha Ekadashi', date:'2026-10-21', special:false, comment:'Controls the mind, removes sins, and liberates ancestors from suffering.' },
+  { month:'November', masa:'Kartika', paksha:'Krishna', name:'Rama Ekadashi', date:'2026-11-04', special:false, comment:'Observed during the supremely holy month of Kartika, dear to Vishnu.' },
+  { month:'November', masa:'Kartika', paksha:'Shukla', name:'Devutthana Ekadashi', date:'2026-11-20', special:true, comment:'The Lord wakes from His sleep; marks the end of Chaturmasya. Weddings resume.' },
+  { month:'December', masa:'Margashirsha', paksha:'Krishna', name:'Utpanna Ekadashi', date:'2026-12-04', special:false, comment:'Commemorates the origin of Ekadashi Devi, born to defeat the demon Mura.' },
+  { month:'December', masa:'Margashirsha', paksha:'Shukla', name:'Mokshada Ekadashi', date:'2026-12-20', special:true, comment:'Falls on Gita Jayanti; Lord Krishna revealed the Bhagavad Gita on this day.' }
 ];
 
+const today = new Date();
 let activePill = 'all';
 const grid = document.getElementById('grid');
 const countrySelect = document.getElementById('countrySelect');
 const regionSelect = document.getElementById('regionSelect');
 const masaSelect = document.getElementById('masaSelect');
 const searchBox = document.getElementById('searchBox');
+const resolveCache = new Map();
 
 function updateRegions() {
   const country = countrySelect.value;
@@ -189,105 +357,170 @@ function updateRegions() {
   });
   render();
 }
-
-function initMasas(){ 
-  [...new Set(items.map(i=>i.masa))].forEach(m=>{ 
-    const op = document.createElement('option'); op.value = m; op.textContent = m; masaSelect.appendChild(op); 
+function initMasas() {
+  [...new Set(items.map(i => i.masa))].forEach(m => {
+    const op = document.createElement('option');
+    op.value = m; op.textContent = m;
+    masaSelect.appendChild(op);
   });
 }
-
-function filtered(){ 
-  const q = searchBox.value.trim().toLowerCase(); 
-  const masa = masaSelect.value; 
-  return items.filter((item)=>{ 
-    const hitQ = !q || [item.name,item.masa,item.month,item.comment].join(' ').toLowerCase().includes(q); 
-    const hitM = !masa || item.masa===masa; 
-    const hitPill = (activePill==='all') ? true : 
-                    (activePill==='upcoming') ? new Date(item.date) >= today : 
-                    (activePill==='krishna') ? item.paksha==='Krishna' : 
-                    (activePill==='shukla') ? item.paksha==='Shukla' : 
-                    item.special;
-    return hitPill && hitQ && hitM; 
+function getSunTimes(localDateNoon, lat, lng) {
+  const utcNoon = new Date(localDateNoon.getTime() - (lng / 15) * 3600000);
+  return SunCalc.getTimes(utcNoon, lat, lng);
+}
+function resolveFastDays(item, lat, lng) {
+  const [y, mo, da] = item.date.split('-').map(Number);
+  const ekaTithi = item.paksha === 'Shukla' ? 11 : 26;
+  const dwaTithi = item.paksha === 'Shukla' ? 12 : 27;
+  let fastDate = null, paranaDate = null, isViddha = false;
+  const debugInfo = [];
+  for (let offset = 0; offset <= 3; offset++) {
+    const candFast = new Date(y, mo - 1, da + offset, 12, 0, 0);
+    const candParana = new Date(y, mo - 1, da + offset + 1, 12, 0, 0);
+    const fastSunrise = getSunTimes(candFast, lat, lng).sunrise;
+    const paranaSunrise = getSunTimes(candParana, lat, lng).sunrise;
+    const tithiFast = getTithi(fastSunrise);
+    const tithiParana = getTithi(paranaSunrise);
+    debugInfo.push(`Day+${offset}: sunrise→${tithiName(tithiFast)}(${tithiFast}) | Day+${offset+1}: sunrise→${tithiName(tithiParana)}(${tithiParana})`);
+    if (tithiFast === ekaTithi && tithiParana === dwaTithi) {
+      fastDate = candFast;
+      paranaDate = candParana;
+      isViddha = offset > 0;
+      break;
+    }
+  }
+  if (!fastDate) {
+    fastDate = new Date(y, mo - 1, da, 12, 0, 0);
+    paranaDate = new Date(y, mo - 1, da + 1, 12, 0, 0);
+    debugInfo.push('⚠️ fallback used — check calendar date');
+  }
+  return { fastDate, paranaDate, isViddha, debugInfo };
+}
+function getResolved(item, lat, lng) {
+  const key = `${item.date}|${lat}|${lng}`;
+  if (!resolveCache.has(key)) resolveCache.set(key, resolveFastDays(item, lat, lng));
+  return resolveCache.get(key);
+}
+function getLocParams() {
+  const parts = regionSelect.value.split('|');
+  return { tz: parts[0], lat: parseFloat(parts[1]), lng: parseFloat(parts[2]) };
+}
+function filtered() {
+  const q = searchBox.value.trim().toLowerCase();
+  const masa = masaSelect.value;
+  const { lat, lng } = getLocParams();
+  return items.filter(item => {
+    const resolved = getResolved(item, lat, lng);
+    const hitQ = !q || [item.name, item.masa, item.month, item.comment].join(' ').toLowerCase().includes(q);
+    const hitM = !masa || item.masa === masa;
+    const hitPill =
+      activePill === 'all' ? true :
+      activePill === 'upcoming' ? new Date(item.date) >= today :
+      activePill === 'krishna' ? item.paksha === 'Krishna' :
+      activePill === 'shukla' ? item.paksha === 'Shukla' :
+      activePill === 'special' ? item.special :
+      activePill === 'shuddha' ? !resolved.isViddha : true;
+    return hitPill && hitQ && hitM;
   });
 }
-
-function render(){ 
-  const list = filtered(); 
-  grid.innerHTML = ''; 
-  document.getElementById('shownCount').textContent = list.length; 
-
-  const locData = regionSelect.value.split('|');
-  const tz = locData[0];
-  const lat = parseFloat(locData[1]);
-  const lng = parseFloat(locData[2]);
-
-  list.forEach(item=>{ 
-    const obsParts = item.date.split('-');
-    const obsDateObj = new Date(obsParts[0], obsParts[1]-1, obsParts[2], 12, 0, 0); 
-    const nextDateObj = new Date(obsDateObj);
-    nextDateObj.setDate(nextDateObj.getDate() + 1);
-
-    const localNoonUTC = new Date(obsDateObj.getTime() - (lng / 15) * 3600000);
-    const nextLocalNoonUTC = new Date(nextDateObj.getTime() - (lng / 15) * 3600000);
-    
-    const obsSunrise = SunCalc.getTimes(localNoonUTC, lat, lng).sunrise;
-    const paranaSunrise = SunCalc.getTimes(nextLocalNoonUTC, lat, lng).sunrise;
-    const paranaEnd = new Date(paranaSunrise.getTime() + 150 * 60000);
-
-    const formatTime = (d) => d.toLocaleTimeString('en-US', { timeZone: tz, hour: '2-digit', minute: '2-digit' });
-    const dStr = (d) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-
-    const el = document.createElement('article'); 
-    el.className = 'card'; 
-    el.innerHTML = ` 
-      <div class="head"> 
-        <div class="tags"> 
-          <span class="tag" style="background:${item.special ? 'var(--special)' : item.paksha==='Krishna'?'var(--kp)':'var(--sp)'}22;color:var(--text)">${item.month}</span> 
-          <span class="tag">${item.masa} Masa</span> 
-          <span class="tag">${item.paksha}</span> 
-        </div> 
-        <h3 style="font-size:1.6rem">${item.name}</h3> 
-      </div> 
+function render() {
+  resolveCache.clear();
+  const list = filtered();
+  grid.innerHTML = '';
+  document.getElementById('shownCount').textContent = list.length;
+  const { tz, lat, lng } = getLocParams();
+  const formatTime = d => d.toLocaleTimeString('en-US', { timeZone: tz, hour: '2-digit', minute: '2-digit' });
+  const dStr = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  list.forEach(item => {
+    const { fastDate, paranaDate, isViddha, debugInfo } = resolveFastDays(item, lat, lng);
+    const [y, mo, da] = item.date.split('-').map(Number);
+    const obsDate = new Date(y, mo - 1, da, 12, 0, 0);
+    const fastTimes = getSunTimes(fastDate, lat, lng);
+    const paranaTimes = getSunTimes(paranaDate, lat, lng);
+    const fastSunrise = fastTimes.sunrise;
+    const fastSunset = fastTimes.sunset;
+    const paranaSunrise = paranaTimes.sunrise;
+    const paranaSunset = paranaTimes.sunset;
+    const dayMs = paranaSunset.getTime() - paranaSunrise.getTime();
+    const paranaEnd = new Date(paranaSunrise.getTime() + Math.round(dayMs / 5));
+    const tithiAtFastSunrise = getTithi(fastSunrise);
+    const tithiAtCalSunrise = getTithi(getSunTimes(obsDate, lat, lng).sunrise);
+    const pakshaColor = item.special ? 'var(--special)' : item.adhik ? 'var(--adhik)' : item.paksha === 'Krishna' ? 'var(--kp)' : 'var(--sp)';
+    const viddhaHtml = isViddha ? `
+      <div class="viddha-banner">
+        <div class="viddha-banner-icon">⚠️</div>
+        <div class="viddha-banner-text">
+          Viddha — Ekadashi not at sunrise on ${dStr(obsDate)} for this location
+          <p>Sunrise tithi on calendar date: <strong>${tithiName(tithiAtCalSunrise)}</strong>.
+          Fast shifted to <strong>${dStr(fastDate)}</strong> where both conditions are met:
+          sunrise&nbsp;=&nbsp;Ekadashi &amp; next sunrise&nbsp;=&nbsp;Dwadashi.</p>
+        </div>
+      </div>` : '';
+    const recSentence = isViddha
+      ? `⚠️ Observe fast on <b>${dStr(fastDate)}</b> (sunrise <b>${formatTime(fastSunrise)}</b>, tithi: Ekadashi). Break fast (parana) on <b>${dStr(paranaDate)}</b> between <b>${formatTime(paranaSunrise)}</b> and <b>${formatTime(paranaEnd)}</b> (tithi: Dwadashi).`
+      : `Fast from sunrise (<b>${formatTime(fastSunrise)}</b>) on <b>${dStr(fastDate)}</b>. Break fast (parana) on <b>${dStr(paranaDate)}</b> between <b>${formatTime(paranaSunrise)}</b> and <b>${formatTime(paranaEnd)}</b>.`;
+    const el = document.createElement('article');
+    el.className = 'card' + (isViddha ? ' viddha' : '');
+    el.innerHTML = `
+      <div class="head">
+        <div class="tags">
+          <span class="tag" style="background:${pakshaColor}22;color:var(--text)">${item.month}</span>
+          <span class="tag">${item.masa} Masa</span>
+          <span class="tag">${item.paksha}</span>
+          ${isViddha ? '<span class="tag" style="background:var(--viddha-bg);color:var(--viddha-accent);border-color:var(--viddha-border)">Viddha ⚠️</span>' : '<span class="tag" style="background:#eef8f3;color:#1a6e4a;border-color:#c3e6d5">Shuddha ✓</span>'}
+        </div>
+        <h3 style="font-size:1.6rem">${item.name}</h3>
+      </div>
+      ${viddhaHtml}
       <div class="dos-donts">
         <div class="rule-box dos-box"><h4>✅ Best Practice</h4><ul>${defaultDos.map(d=>`<li>${d}</li>`).join('')}</ul></div>
         <div class="rule-box donts-box"><h4>❌ Avoid</h4><ul>${defaultDonts.map(d=>`<li>${d}</li>`).join('')}</ul></div>
       </div>
       <div class="comment">
-        <span class="rec-text">It is recommended to observe fast from <b>${formatTime(obsSunrise)}</b> on <b>${dStr(obsDateObj)}</b> and end after <b>${formatTime(paranaSunrise)}</b> on <b>${dStr(nextDateObj)}</b>.</span>
-        <p style="margin-bottom:14px; color:var(--muted);">${item.comment}</p>
+        <span class="rec-text">${recSentence}</span>
+        <p style="margin-bottom:14px;color:var(--muted)">${item.comment}</p>
+        <div class="tithi-debug">
+          <b>Tithi check (${tz}):</b> ${debugInfo[0]}
+          ${debugInfo.length > 1 ? '→ ' + debugInfo.slice(1).join(' → ') : ''}
+          &nbsp;|&nbsp; ✅ Fast: ${tithiName(tithiAtFastSunrise)} at sunrise · Parana day: ${tithiName(getTithi(paranaSunrise))} at sunrise
+        </div>
         <div class="timing-grid">
           <div class="timing-card">
             <h4>🙏 Fasting Day</h4>
-            <p><b>${dStr(obsDateObj)}</b><br><span style="color:var(--muted)">Sunrise: ${formatTime(obsSunrise)}</span></p>
+            <p><b>${dStr(fastDate)}</b><br>
+              <span style="color:var(--muted)">Sunrise: ${formatTime(fastSunrise)}</span><br>
+              <span style="color:var(--muted)">Sunset: ${formatTime(fastSunset)}</span>
+            </p>
           </div>
           <div class="timing-card">
             <h4>☕ Parana Window</h4>
-            <p><b>${dStr(nextDateObj)}</b><br><span style="color:var(--primary)">${formatTime(paranaSunrise)} - ${formatTime(paranaEnd)}</span></p>
+            <p><b>${dStr(paranaDate)}</b><br>
+              <span style="color:var(--primary)">${formatTime(paranaSunrise)} – ${formatTime(paranaEnd)}</span><br>
+              <span style="color:var(--muted);font-size:12px">(1/5th of Dwadashi day)</span>
+            </p>
           </div>
         </div>
-      </div>`; 
-    grid.appendChild(el); 
-  }); 
-} 
+      </div>`;
+    grid.appendChild(el);
+  });
+}
 
-document.querySelectorAll('.pill').forEach(btn=>btn.addEventListener('click',()=>{ 
-  document.querySelectorAll('.pill').forEach(b=>b.classList.remove('active')); 
-  btn.classList.add('active'); 
-  activePill = btn.dataset.pill; 
+document.querySelectorAll('.pill').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activePill = btn.dataset.pill;
   render();
 }));
-
 searchBox.addEventListener('input', render);
 masaSelect.addEventListener('change', render);
 countrySelect.addEventListener('change', updateRegions);
-regionSelect.addEventListener('change', render); 
-document.getElementById('toggleTheme').onclick = ()=>{ 
-  const root = document.documentElement; 
-  root.setAttribute('data-theme', root.getAttribute('data-theme')==='dark' ? 'light':'dark'); 
+regionSelect.addEventListener('change', render);
+document.getElementById('toggleTheme').onclick = () => {
+  const root = document.documentElement;
+  root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
 };
-
-initMasas(); 
-updateRegions(); 
+initMasas();
+updateRegions();
 </script>
 </body>
 </html>
